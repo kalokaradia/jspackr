@@ -1,0 +1,46 @@
+name: Test Platform Binaries
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            binary: jspackr-linux-x64
+
+          - os: ubuntu-24.04-arm
+            binary: jspackr-linux-arm64
+
+          - os: macos-15-intel
+            binary: jspackr-darwin-x64
+
+          - os: macos-latest
+            binary: jspackr-darwin-arm64
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download binary
+        run: |
+          mkdir -p bin
+          curl -fL \
+            "https://github.com/kalokaradia/jspackr/releases/download/v0.5.1/${{ matrix.binary }}" \
+            -o "bin/${{ matrix.binary }}"
+
+      - name: Make executable
+        run: chmod +x "bin/${{ matrix.binary }}"
+
+      - name: Check binary
+        run: file "bin/${{ matrix.binary }}"
+
+      - name: Test version
+        run: ./bin/${{ matrix.binary }} -v
