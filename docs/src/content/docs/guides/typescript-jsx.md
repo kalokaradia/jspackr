@@ -1,13 +1,12 @@
 ---
 title: TypeScript and JSX
-description: Use esbuild's TypeScript and JSX transforms through jspackr.
+description: Transform TypeScript and JSX syntax and optionally check types with tsc.
 ---
 
-esbuild selects a loader from the entry and imported file extensions. jspackr passes files to esbuild as part of the bundle, so `.ts`, `.tsx`, `.jsx`, and JavaScript syntax can be transformed.
+esbuild selects a loader from each file extension. jspackr can bundle JavaScript, JSX, TypeScript, and TSX. Transformation strips TypeScript syntax; it does not check types by itself.
 
 ```ts title="src/index.ts"
 type User = { name: string };
-
 const user: User = { name: 'Ada' };
 console.log(`Hello, ${user.name}`);
 ```
@@ -16,14 +15,21 @@ console.log(`Hello, ${user.name}`);
 jspackr -i src/index.ts -o dist/app.js
 ```
 
-TypeScript annotations and types are erased during esbuild's transformation; transpilation is not type checking. Type checking is optional and can be enabled separately:
+## Enable type checking
+
+Type checking is optional. Install TypeScript in the project for predictable local resolution:
 
 ```sh
 npm install --save-dev typescript
+```
+
+Enable it with the CLI:
+
+```sh
 jspackr -i src/index.ts -o dist/app.js --type-check
 ```
 
-You can also enable checking in `jspackr.config.json`:
+Or add `typeCheck` to `jspackr.config.json`:
 
 ```json title="jspackr.config.json"
 {
@@ -33,27 +39,28 @@ You can also enable checking in `jspackr.config.json`:
 }
 ```
 
-With `--type-check` or `"typeCheck": true`, jspackr runs the local `node_modules/.bin/tsc` (on Windows, `tsc.cmd`) as `tsc --noEmit` before esbuild. TypeScript must be installed in the project. TypeScript diagnostics are shown as emitted by `tsc`; a type-check failure gives jspackr a failing exit status and prevents bundling. The CLI flag can turn checking on when the config value is false or omitted; as with other boolean CLI options, omitting the flag does not turn off a config value set to true.
+jspackr runs `tsc --noEmit --project .` before bundling. It searches the project and parent workspace `node_modules/.bin` directories first, then falls back to `tsc` on `PATH`. It does not install TypeScript. If neither compiler is found, jspackr prints an install instruction. Successful compiler output is suppressed; on failure, the original TypeScript diagnostics are printed and no bundle is produced.
 
-When present, `tsconfig.json` is read by TypeScript itself. Its file selection and compiler settings—including `strict`, module settings, `paths`, `baseUrl`, `jsx`, and `include`/`exclude`—determine the check. jspackr does not translate or override those settings. TypeScript and TSX checking, including JSX semantics, follows the project's TypeScript configuration; esbuild still performs the transformation and bundling.
+The `--type-check` flag can turn checking on, but omitting it does not turn off `"typeCheck": true` from config. In watch mode, type checking runs before each change-triggered rebuild.
 
-JavaScript files are only checked when the TypeScript project enables JavaScript checking, usually with both `allowJs` and `checkJs`. jspackr does not turn on either option.
+## TypeScript project configuration
 
-Without `tsconfig.json`, jspackr still invokes `tsc --noEmit` without adding file arguments or generating configuration. TypeScript's CLI then displays its help and exits unsuccessfully because no project or input files were selected. Add a `tsconfig.json` to define what should be checked.
+The compiler reads the current project's `tsconfig.json` as-is, including file selection, `compilerOptions`, JSX settings, and `include` / `exclude`. jspackr does not rewrite or generate `tsconfig.json`. Without a project configuration, `tsc --project .` fails with TypeScript's project-configuration diagnostic.
 
-For a selected TypeScript file, this is valid:
+JavaScript files are checked only if TypeScript configuration enables it, usually with both `allowJs` and `checkJs`. esbuild still performs the transformation and bundling after checking succeeds. JSX/TSX type checking also follows the project's TypeScript settings; jspackr does not expose JSX runtime, factory, or import-source options.
+
+A valid TypeScript assignment passes:
 
 ```ts
-const name: string = "Kaloka";
 const age: number = 15;
 export {};
 ```
 
-This assignment produces a TypeScript error and prevents the bundle from being built:
+This assignment fails type checking and prevents bundling:
 
 ```ts
-const age: number = "hello";
+const age: number = 'hello';
 export {};
 ```
 
-JSX/TSX transformation follows esbuild's JSX behavior. jspackr exposes no JSX runtime, factory, or import-source flags; configure your source and runtime accordingly. TypeScript and JSX syntax support does not imply framework-specific compilation.
+See the [configuration reference](/reference/configuration/) and [CLI reference](/cli/reference/) for the exact option names.

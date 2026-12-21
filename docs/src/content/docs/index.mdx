@@ -54,7 +54,7 @@ jspackr bundles one entry point and its imports for browser use. Choose an outpu
 
 jspackr invokes esbuild with bundling enabled and the browser platform. It accepts one entry point, follows its imports, and writes one output file. The default output format is `iife`; ESM and CommonJS are also available.
 
-TypeScript and JSX syntax are transformed by esbuild when used in supported file extensions. Optional type checking runs the project's local TypeScript compiler with `--type-check`; esbuild remains responsible for bundling. See [TypeScript and JSX](/guides/typescript-jsx/) for details.
+TypeScript and JSX syntax are transformed by esbuild when used in supported file extensions. Optional type checking runs `tsc --noEmit --project .` via `--type-check` or config key `typeCheck`; jspackr prefers a local compiler and falls back to global `tsc`. esbuild remains responsible for bundling. See [TypeScript and JSX](/guides/typescript-jsx/) for details.
 
 ## Build pipeline
 

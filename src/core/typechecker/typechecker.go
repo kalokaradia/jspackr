@@ -1,60 +1,99 @@
 package typechecker
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strings"
 )
 
-// Check runs the project's local TypeScript compiler without emitting JavaScript.
-func Check(projectDir string) error {
-	absoluteDir, err := filepath.Abs(projectDir)
+const compilerNotFoundMessage = "TypeScript compiler not found.\n\nInstall it with:\n\n  npm install -D typescript"
+
+type commandSpec struct {
+	name string
+	args []string
+}
+
+// Check runs the project's TypeScript compiler without emitting JavaScript.
+// A project-local compiler is preferred, with a global tsc used as fallback.
+func Check(projectPath string) error {
+	projectDir, err := filepath.Abs(projectPath)
 	if err != nil {
-		return fmt.Errorf("resolve project directory %q: %w", projectDir, err)
+		return fmt.Errorf("resolve TypeScript project directory %q: %w", projectPath, err)
 	}
 
-	compiler, err := findCompiler(absoluteDir)
+	compilerPath, err := resolveCompiler(projectDir, exec.LookPath, runtime.GOOS)
 	if err != nil {
 		return err
 	}
 
-	var cmd *exec.Cmd
-	if runtime.GOOS == "windows" && filepath.Ext(compiler) == ".cmd" {
-		cmd = exec.Command("cmd.exe", "/d", "/c", compiler, "--noEmit")
-	} else {
-		cmd = exec.Command(compiler, "--noEmit")
+	command := makeCommand(compilerPath, runtime.GOOS)
+	cmd := exec.Command(command.name, command.args...)
+	cmd.Dir = projectDir
+	output, runErr := cmd.CombinedOutput()
+	if runErr == nil {
+		// TypeScript can print informational output on success; jspackr stays quiet.
+		return nil
 	}
-	cmd.Dir = absoluteDir
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
-	if err := cmd.Run(); err != nil {
-		return fmt.Errorf("TypeScript compiler: %w", err)
+
+	if diagnostics := strings.TrimSpace(string(output)); diagnostics != "" {
+		return errors.New(diagnostics)
 	}
-	return nil
+	return fmt.Errorf("TypeScript compiler failed: %w", runErr)
 }
 
-func findCompiler(projectDir string) (string, error) {
-	binDir := filepath.Join(projectDir, "node_modules", ".bin")
-	names := []string{"tsc"}
-	if runtime.GOOS == "windows" {
-		names = []string{"tsc.cmd", "tsc"}
+func resolveCompiler(projectDir string, lookPath func(string) (string, error), goos string) (string, error) {
+	localNames := []string{"tsc"}
+	if goos == "windows" {
+		localNames = []string{"tsc.cmd", "tsc.exe"}
 	}
 
-	for _, name := range names {
-		path := filepath.Join(binDir, name)
-		info, err := os.Stat(path)
-		if err == nil && !info.IsDir() {
-			return path, nil
+	// Search the project and its parent directories like Node package resolution,
+	// so nested workspaces can use a compiler installed at the repository root.
+	for dir := projectDir; ; dir = filepath.Dir(dir) {
+		for _, name := range localNames {
+			candidate := filepath.Join(dir, "node_modules", ".bin", name)
+			info, err := os.Stat(candidate)
+			if err == nil && !info.IsDir() {
+				return candidate, nil
+			}
+			if err != nil && !errors.Is(err, os.ErrNotExist) {
+				return "", fmt.Errorf("inspect local TypeScript compiler %q: %w", candidate, err)
+			}
 		}
-		if err != nil && !os.IsNotExist(err) {
-			return "", fmt.Errorf("inspect local TypeScript compiler %q: %w", path, err)
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			break
 		}
 	}
 
-	return "", fmt.Errorf(
-		"local TypeScript compiler not found in %q; install TypeScript in this project (for example, npm install --save-dev typescript)",
-		binDir,
-	)
+	global, err := lookPath("tsc")
+	if err == nil {
+		return global, nil
+	}
+	if errors.Is(err, exec.ErrNotFound) {
+		return "", errors.New(compilerNotFoundMessage)
+	}
+	return "", fmt.Errorf("find global TypeScript compiler: %w", err)
+}
+
+func makeCommand(compilerPath, goos string) commandSpec {
+	args := []string{"--noEmit", "--project", "."}
+	if goos == "windows" {
+		ext := strings.ToLower(filepath.Ext(compilerPath))
+		if ext == ".cmd" || ext == ".bat" {
+			comspec := os.Getenv("ComSpec")
+			if comspec == "" {
+				comspec = "cmd.exe"
+			}
+			return commandSpec{
+				name: comspec,
+				args: append([]string{"/d", "/c", "call", compilerPath}, args...),
+			}
+		}
+	}
+	return commandSpec{name: compilerPath, args: args}
 }

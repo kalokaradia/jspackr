@@ -1,7 +1,7 @@
 {
   "name": "jspackr",
   "version": "0.5.0",
-  "description": "A fast and modern JavaScript bundler powered by esbuild",
+  "description": "A fast and modern JavaScript bundler powered by esbuild.",
   "bin": {
     "jspackr": "index.js"
   },

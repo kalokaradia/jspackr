@@ -8,6 +8,12 @@ import starlightThemeSix from "@six-tech/starlight-theme-six";
 export default defineConfig({
   site: "https://jspackr.dev",
 
+  vite: {
+    build: {
+      cssMinify: "esbuild",
+    },
+  },
+
   integrations: [
     starlight({
       title: "jspackr",

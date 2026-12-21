@@ -21,9 +21,9 @@ The published package artifacts currently include Linux x64/arm64 and macOS x64/
 
 ## Type errors are not reported
 
-Type checking is opt-in. Pass `--type-check` and install TypeScript in the project (`npm install --save-dev typescript`). jspackr looks only for the local compiler in `node_modules/.bin` (or `node_modules/.bin/tsc.cmd` on Windows), not a global installation.
+Type checking is opt-in through `--type-check` or `"typeCheck": true`. jspackr prefers the project's local compiler in `node_modules/.bin` (or `node_modules/.bin/tsc.cmd` on Windows), then falls back to global `tsc` on `PATH`. If neither is available, jspackr reports `TypeScript compiler not found` and suggests `npm install -D typescript`; it does not install dependencies automatically. On failure, original TypeScript diagnostics are printed before jspackr exits unsuccessfully.
 
-The compiler uses `tsconfig.json` as-is. If no `tsconfig.json` exists, TypeScript's CLI displays its help and exits unsuccessfully because jspackr does not invent a file list or compiler configuration. Add a `tsconfig.json` selecting the project files.
+The compiler uses `tsconfig.json` as-is via `tsc --noEmit --project .`. If no `tsconfig.json` exists, the check fails because jspackr does not invent a file list or compiler configuration. Add a `tsconfig.json` selecting the project files.
 
 When the compiler reports an error, jspackr exits unsuccessfully and does not start the esbuild bundle. In watch mode, a failed type check skips that rebuild and watching continues.
 

@@ -77,8 +77,9 @@ func main() {
 	if finalCfg.TypeCheck {
 		logger.Info("Running TypeScript type check")
 		if err := typechecker.Check("."); err != nil {
-			logger.FatalErr(err, "Type checking failed")
+			logger.FatalErrBlock(err, "Type checking failed")
 		}
+		logger.Info("Type checking passed")
 	}
 
 	// Validate output path and handle directory creation
@@ -174,6 +175,7 @@ func printBuildSummary(logger *cli.Logger, cfg *config.Config) {
 	logger.PrintKeyValue("Format", cfg.Format, 0)
 	logger.PrintKeyValue("Report", boolToStr(cfg.Report), 0)
 	logger.PrintKeyValue("Watch Mode", boolToStr(cfg.Watch), 0)
+	logger.PrintKeyValue("Type Check", boolToStr(cfg.TypeCheck), 0)
 	logger.PrintKeyValue("Log Level", cfg.LogLevel, 0)
 
 	logger.PrintDivider()

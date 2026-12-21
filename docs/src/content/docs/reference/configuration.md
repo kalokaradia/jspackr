@@ -14,7 +14,7 @@ Configuration files are JSON objects. The default file name is `jspackr.config.j
 | `sourcemap` | string  | `none`           | `none`, `l` (linked), or `in` (inline). Note the JSON spelling is `sourcemap`. |
 | `format`    | string  | `iife`           | `iife`, `esm`, or `cjs`.                                                       |
 | `watch`     | boolean | `false`          | Rebuild on watched file changes.                                               |
-| `typeCheck` | boolean | `false`          | Run the local TypeScript compiler with `--noEmit` before each build. Requires TypeScript installed in the project. |
+| `typeCheck` | boolean | `false`          | Run `tsc --noEmit --project .` before bundling. Prefers a project-local compiler and falls back to global `tsc` on `PATH`. |
 | `logLevel`  | string  | `info`           | `debug`, `info`, `warn`, or `error`.                                           |
 | `force`     | boolean | `false`          | Skip overwrite confirmation.                                                   |
 | `yes`       | boolean | `false`          | Automatically confirm overwrite prompts.                                       |

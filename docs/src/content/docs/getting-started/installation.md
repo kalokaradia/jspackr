@@ -5,7 +5,7 @@ description: Install jspackr with Go or use the npm package where a binary is pu
 
 ## Requirements
 
-Building from source requires Go 1.26 or newer, as specified by the repository's `go.mod`. The npm launcher requires Node.js 18 or newer. jspackr produces browser bundles; Node is only needed to run the optional npm launcher.
+Building from source requires Go 1.26 or newer, as specified by the repository's `go.mod`. The npm launcher requires Node.js 18 or newer. Type checking also requires a TypeScript compiler and the Node.js runtime version supported by that compiler.
 
 ## Install with Go
 
@@ -17,7 +17,7 @@ go install github.com/kalokaradia/jspackr/src/main@latest
 
 ## Install from npm
 
-The npm package contains prebuilt binaries for Linux x64, Linux arm64, macOS x64, and macOS arm64. It does not currently contain Windows binaries, although the launcher recognizes Windows architecture names. On Windows or an unsupported platform, install from source with Go.
+The npm package includes prebuilt binaries for Linux, macOS, and Windows on x64 and arm64. For other systems, install from source with Go.
 
 ```sh
 npm install --global jspackr

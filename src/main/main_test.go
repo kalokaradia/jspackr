@@ -122,6 +122,9 @@ func TestTypeCheckValidTypeScript(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("jspackr exit = %d, want 0:\n%s", code, output)
 	}
+	if strings.Contains(strings.ToLower(output), "typescript version") || strings.Contains(strings.ToLower(output), "typescript compiler help") {
+		t.Fatalf("successful type check leaked compiler output:\n%s", output)
+	}
 	if _, err := os.Stat(filepath.Join(project, "dist", "app.js")); err != nil {
 		t.Fatalf("bundle was not produced: %v", err)
 	}
@@ -143,23 +146,11 @@ func TestTypeCheckInvalidTypeScriptFailsBeforeBundling(t *testing.T) {
 	if !strings.Contains(output, "TS2322") || !strings.Contains(output, "src/index.ts") {
 		t.Fatalf("compiler diagnostics were not preserved:\n%s", output)
 	}
+	if !strings.Contains(output, "Type checking failed\n") {
+		t.Fatalf("type-check context and diagnostic are not on separate lines:\n%s", output)
+	}
 	if _, err := os.Stat(filepath.Join(project, "dist", "app.js")); !os.IsNotExist(err) {
 		t.Fatalf("bundle exists after failed type check (stat error: %v)", err)
-	}
-}
-
-func TestTypeCheckRequiresLocalCompiler(t *testing.T) {
-	project := newProject(t)
-	writeFile(t, filepath.Join(project, "src", "index.ts"), `const value = 1;`)
-	addTSConfig(t, project, `{"files":["src/index.ts"]}`)
-
-	code, output := runCLI(t, project, "-i", "src/index.ts", "-o", "dist/app.js", "--no-confirm", "--type-check")
-	if code == 0 {
-		t.Fatalf("jspackr exit = 0, want failure:\n%s", output)
-	}
-	if !strings.Contains(output, "local TypeScript compiler not found") ||
-		!strings.Contains(output, "npm install --save-dev typescript") {
-		t.Fatalf("missing actionable compiler error:\n%s", output)
 	}
 }
 
@@ -172,8 +163,8 @@ func TestTypeCheckUsesTypeScriptDefaultWithoutTsconfig(t *testing.T) {
 	if code == 0 {
 		t.Fatalf("tsc without a tsconfig or explicit files unexpectedly succeeded:\n%s", output)
 	}
-	if !strings.Contains(output, "tsc") || !strings.Contains(strings.ToLower(output), "help") {
-		t.Fatalf("expected TypeScript CLI's no-project help output:\n%s", output)
+	if !strings.Contains(strings.ToLower(output), "tsconfig") {
+		t.Fatalf("expected TypeScript's missing project configuration diagnostic:\n%s", output)
 	}
 }
 
@@ -222,6 +213,9 @@ func TestBuildWithoutTypeCheckRemainsUnchanged(t *testing.T) {
 	code, output := runCLI(t, project, "-i", "src/index.ts", "-o", "dist/app.js", "--no-confirm")
 	if code != 0 {
 		t.Fatalf("build without --type-check failed: exit %d:\n%s", code, output)
+	}
+	if strings.Contains(output, "Type checking passed") {
+		t.Fatalf("type-check success was reported when checking was disabled:\n%s", output)
 	}
 	if _, err := os.Stat(filepath.Join(project, "dist", "app.js")); err != nil {
 		t.Fatalf("bundle was not produced: %v", err)

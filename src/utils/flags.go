@@ -166,7 +166,7 @@ func ShowUsage(version string) {
 	fmt.Println()
 
 	flagColor.Println("  --type-check           ")
-	descColor.Println("    Run the local TypeScript compiler before building")
+	descColor.Println("    Run TypeScript type checking before building")
 	fmt.Println()
 
 	flagColor.Println("  --log-level <level>    ")

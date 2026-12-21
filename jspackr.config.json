@@ -1,4 +1,12 @@
 {
-  "$schema": "schema/jspcakr.config.schema.json",
-  ""  
+  "$schema": "./schema/jspackr.config.schema.json",
+  "input": "tests/fixtures/imports/index.js",
+  "output": "tests/output/config.js",
+  "minify": true,
+  "report": true,
+  "sourcemap": "in",
+  "format": "iife",
+  "watch": false,
+  "typeCheck": false,
+  "logLevel": "info"
 }

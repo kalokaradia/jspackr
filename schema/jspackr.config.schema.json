@@ -52,7 +52,7 @@
     },
     "typeCheck": {
       "type": "boolean",
-      "description": "Run the project's locally installed TypeScript compiler with --noEmit before building. Requires TypeScript in node_modules; in watch mode it runs before each build.",
+      "description": "Run tsc --noEmit --project . before bundling. Prefers the project-local compiler and falls back to tsc on PATH. Requires a TypeScript project configuration; in watch mode type checking runs before each rebuild.",
       "default": false
     },
     "logLevel": {

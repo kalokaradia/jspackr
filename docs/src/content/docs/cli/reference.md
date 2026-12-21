@@ -23,7 +23,7 @@ jspackr [options]
 | `--format` | `iife`; `iife`, `esm`, `cjs` | Output format. |
 | `-r`, `--report` | off | Print sizes, module count, elapsed time, and up to five largest input contributors. |
 | `-w`, `--watch` | off | Rebuild on changes under the entry directory tree. |
-| `--type-check` | off | Enable TypeScript type checking. Also configurable as `"typeCheck": true`. Requires local TypeScript and runs `tsc --noEmit` before building. |
+| `--type-check` | off | Enable TypeScript type checking. Also configurable as `"typeCheck": true`. Runs `tsc --noEmit --project .`, preferring project-local TypeScript and falling back to global `tsc` on `PATH`. |
 | `--log-level` | `info`; `debug`, `info`, `warn`, `error` | Set logger threshold. |
 
 Example:
@@ -51,6 +51,6 @@ jspackr -i src/index.js -o dist/app.js --minify --source l --report --format esm
 
 ## Configuration interaction
 
-`--type-check` turns type checking on from the CLI. It can also be enabled in `jspackr.config.json` with `"typeCheck": true`. In watch mode it checks before each build. See the [TypeScript and JSX guide](/guides/typescript-jsx/) for the `tsconfig.json` and local TypeScript behavior.
+`--type-check` turns type checking on from the CLI. It can also be enabled in `jspackr.config.json` with `"typeCheck": true`. In watch mode it checks before each change-triggered rebuild. See the [TypeScript and JSX guide](/guides/typescript-jsx/) for project configuration and local/global compiler resolution.
 
 If no config path is supplied, jspackr checks the current directory for `jspackr.config.json`. Explicit `--config` selects a file. Non-empty string CLI values override config values. Boolean CLI flags only set `true`; they cannot turn a config boolean off. See [configuration](/guides/configuration/) and the [config reference](/reference/configuration/).

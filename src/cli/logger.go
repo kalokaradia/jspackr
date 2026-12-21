@@ -120,10 +120,33 @@ func (l *Logger) FatalErr(err error, context string) {
 	if l.useIcons {
 		prefix = "✗ " + prefix
 	}
+	if strings.Contains(err.Error(), "\n") {
+		message := strings.TrimRight(err.Error(), "\r\n")
+		if l.showTime {
+			l.errorCol.Printf("[%s] %s: %s\n%s\n", l.getTimestamp(), prefix, context, message)
+		} else {
+			l.errorCol.Printf("%s: %s\n%s\n", prefix, context, message)
+		}
+		os.Exit(1)
+	}
 	if l.showTime {
 		l.errorCol.Printf("[%s] %s: %s: %v\n", l.getTimestamp(), prefix, context, err)
 	} else {
 		l.errorCol.Printf("%s: %s: %v\n", prefix, context, err)
+	}
+	os.Exit(1)
+}
+
+// FatalErrBlock prints context and diagnostic text on separate lines, then exits.
+func (l *Logger) FatalErrBlock(err error, context string) {
+	prefix := "Fatal"
+	if l.useIcons {
+		prefix = "✗ " + prefix
+	}
+	if l.showTime {
+		l.errorCol.Printf("[%s] %s: %s\n%s\n", l.getTimestamp(), prefix, context, strings.TrimRight(err.Error(), "\r\n"))
+	} else {
+		l.errorCol.Printf("%s: %s\n%s\n", prefix, context, strings.TrimRight(err.Error(), "\r\n"))
 	}
 	os.Exit(1)
 }
