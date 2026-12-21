@@ -33,7 +33,7 @@ jobs:
         run: |
           mkdir -p bin
           curl -fL \
-            "https://github.com/kalokaradia/jspackr/releases/download/v0.5.1/${{ matrix.binary }}" \
+            "https://github.com/kalokaradia/jspackr/releases/download/v0.5.2/${{ matrix.binary }}" \
             -o "bin/${{ matrix.binary }}"
 
       - name: Make executable

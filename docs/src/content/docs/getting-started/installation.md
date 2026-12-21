@@ -30,4 +30,4 @@ jspackr --version
 jspackr --help
 ```
 
-The CLI currently reports version `0.5.1` by default. Release builds can inject another version; `--version` prints the version embedded in the executable.
+The CLI currently reports version `0.5.2` by default. Release builds can inject another version; `--version` prints the version embedded in the executable.

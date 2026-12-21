@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-const version = "v0.5.1";
+const version = "v0.5.2";
 const baseUrl = "https://github.com/kalokaradia/jspackr/releases/download";
 
 const binaries = {

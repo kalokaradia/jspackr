@@ -13,7 +13,7 @@ import (
 )
 
 // version is set by release builds with -ldflags. Local builds report dev.
-var version = "0.5.1"
+var version = "0.5.2"
 
 func main() {
 	flagCfg, configPath, showVersion, help := utils.ParseFlags()
