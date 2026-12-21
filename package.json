@@ -1,16 +1,19 @@
 {
   "name": "jspackr",
-  "version": "0.5.0",
-  "description": "A fast and modern JavaScript bundler powered by esbuild.",
+  "version": "0.5.1",
+  "description": "A fast and modern JavaScript and TypeScript bundler powered by esbuild",
   "bin": {
     "jspackr": "index.js"
   },
   "files": [
-    "bin/*",
     "index.js",
+    "install.js",
     "README.md",
     "LICENSE"
   ],
+  "scripts": {
+    "postinstall": "node install.js"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/kalokaradia/jspackr.git"
@@ -32,11 +35,11 @@
   "bugs": {
     "url": "https://github.com/kalokaradia/jspackr/issues"
   },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  },
   "engines": {
     "node": ">=18"
   },
-  "preferGlobal": true,
-  "devDependencies": {
-    "typescript": "^7.0.2"
-  }
+  "preferGlobal": true
 }

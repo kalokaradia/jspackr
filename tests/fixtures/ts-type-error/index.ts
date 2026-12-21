@@ -1,3 +1,3 @@
-const thisIsntNumber: string = "jspackr";
+const thisIsntNumber: number = "jspackr";
 
 console.log(thisIsntNumber)

@@ -37,6 +37,10 @@ jspackr --input src/index.js --out dist/bundle.js
 
 See the [configuration and TypeScript guides](docs/src/content/docs/guides/configuration.md) and [CLI reference](docs/src/content/docs/cli/reference.md) for detailed usage.
 
+## Documentation
+
+You can find the documentation at [jspackr docs](https://jspackr.vercel.app).
+
 ## Development
 
 ```sh
