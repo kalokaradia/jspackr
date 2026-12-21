@@ -29,7 +29,7 @@ const result = spawnSync(binaryPath, process.argv.slice(2), {
 });
 
 if (result.error) {
-  console.error(`Failed to execute JSPackr: ${result.error.message}`);
+  console.error(`Failed to execute jspackr: ${result.error.message}`);
   process.exit(1);
 }
 

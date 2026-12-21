@@ -29,7 +29,7 @@ async function install() {
 
   fs.mkdirSync(binDir, { recursive: true });
 
-  console.log(`Downloading JSPackr for ${target}...`);
+  console.log(`Downloading jspackr for ${target}...`);
 
   const response = await fetch(url);
 
@@ -49,11 +49,11 @@ async function install() {
     fs.chmodSync(binaryPath, 0o755);
   }
 
-  console.log("JSPackr binary installed successfully.");
+  console.log("jspackr binary installed successfully.");
 }
 
 install().catch((error) => {
-  console.error("JSPackr installation failed:");
+  console.error("jspackr installation failed:");
   console.error(error.message);
   process.exit(1);
 });
