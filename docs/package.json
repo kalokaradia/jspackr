@@ -16,5 +16,8 @@
     "@six-tech/starlight-theme-six": "^1.0.16",
     "astro": "^7.5.2",
     "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "lightningcss": "^1.33.0"
   }
 }
